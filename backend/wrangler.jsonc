@@ -1,0 +1,43 @@
+/**
+ * For more details on how to configure Wrangler, refer to:
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "file-share-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-11-06",
+	"observability": {
+		"enabled": true
+	},
+	/**
+	 * R2 Bucket Binding
+	 * 파일 저장소
+	 */
+	"r2_buckets": [
+		{
+			"binding": "BUCKET",
+			"bucket_name": "file-share-bucket"
+		}
+	],
+	/**
+	 * D1 Database Binding
+	 * 파일 메타데이터 저장
+	 */
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "file-share-db",
+			"database_id": "48f9c49c-b7dc-4bd7-8336-15131803da2f"
+		}
+	],
+	/**
+	 * Cron Triggers
+	 * 매 시간마다 만료된 파일 정리
+	 */
+	"triggers": {
+		"crons": [
+			"0 * * * *"
+		]
+	}
+}
