@@ -69,11 +69,18 @@ echo "VITE_API_URL=https://file-share-api.your-subdomain.workers.dev" > .env
 
 ### 4. 프론트엔드 배포
 
-#### Vercel 사용:
+#### Vercel 사용 (추천):
+1. GitHub 저장소를 Vercel에 연결
+2. 프로젝트 설정:
+   - Root Directory: `frontend` (또는 루트에 `vercel.json` 사용)
+   - Build Command: `cd frontend && npm run build`
+   - Output Directory: `frontend/dist`
+3. 환경 변수 추가: `VITE_API_URL` (Cloudflare Workers URL)
+4. 자동 배포 완료
+
+또는 CLI 사용:
 ```bash
-cd frontend
-npm run build
-vercel deploy
+vercel
 ```
 
 #### Cloudflare Pages 사용:
@@ -92,11 +99,12 @@ file-share-service/
 │   │   └── index.ts     # Workers 메인 코드
 │   ├── schema.sql       # D1 데이터베이스 스키마
 │   └── wrangler.jsonc   # Workers 설정
-├── frontend/            # React 프론트엔드
+├── frontend/            # React + Vite 프론트엔드
 │   ├── src/
 │   │   ├── App.tsx      # 메인 컴포넌트
 │   │   └── index.css    # 스타일
 │   └── vite.config.ts
+├── vercel.json          # Vercel 배포 설정
 └── README.md
 ```
 
