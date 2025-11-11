@@ -14,6 +14,7 @@ interface UploadResult {
 
 function App() {
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [result, setResult] = useState<UploadResult | null>(null);
   const [password, setPassword] = useState('');
   const [expiryHours, setExpiryHours] = useState(24);
@@ -26,7 +27,9 @@ function App() {
 
     const file = acceptedFiles[0];
     setUploading(true);
+    setUploadProgress(0);
     setError(null);
+    setResult(null);
 
     const formData = new FormData();
     formData.append('file', file);
@@ -40,12 +43,20 @@ function App() {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setUploadProgress(percentCompleted);
+          }
+        },
       });
 
       setResult(response.data);
+      setUploadProgress(100);
     } catch (err: any) {
       console.error('Upload error:', err);
       setError(err.response?.data?.error || '업로드 실패');
+      setUploadProgress(0);
     } finally {
       setUploading(false);
     }
@@ -77,9 +88,19 @@ function App() {
           >
             <input {...getInputProps({ 'aria-label': '업로드할 파일을 선택하세요' })} />
             {uploading ? (
-              <div className="flex flex-col items-center gap-2 text-sm">
-                <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-cyan-400" />
-                <span>업로드 중...</span>
+              <div className="flex w-full flex-col items-center gap-3 px-4">
+                <div className="w-full space-y-2">
+                  <div className="flex items-center justify-between text-xs text-slate-300">
+                    <span>업로드 중...</span>
+                    <span className="font-medium">{uploadProgress}%</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-cyan-400 transition-all duration-300 ease-out"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                </div>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2 text-center">
